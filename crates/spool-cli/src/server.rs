@@ -100,8 +100,8 @@ use auth::{
 };
 use error::{describe_failure, not_found};
 use handlers::{
-    changesets, documents, drafts, explain, identities, info, load, recompute, records, review,
-    runs,
+    changesets, documents, drafts, explain, identities, info, load, placements, recompute, records,
+    review, runs,
 };
 
 pub use auth::oauth::issuer_of;
@@ -371,6 +371,10 @@ fn api_routes() -> Router<App> {
         )
         .route("/records/identities", post(records::identities_of))
         .route("/records/{record}", get(records::read_record))
+        .route(
+            "/sources/{source}/placements",
+            get(placements::list_placements),
+        )
         .route("/attributes", get(records::list_attributes))
         .route("/explain", get(explain::explain))
         .route("/review", get(review::list_review))

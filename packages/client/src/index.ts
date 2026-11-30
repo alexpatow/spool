@@ -48,6 +48,7 @@ import type {
   RetractRequest,
   ReviewCase,
   ReviewEntry,
+  RowPlacementPage,
   RunId,
   RunEntry,
   Seq,
@@ -488,6 +489,16 @@ export class SpoolClient {
       json: { records },
     });
     return identities;
+  }
+
+  /**
+   * The rows of a source whose place changed after a log position, each
+   * with where it is now, oldest change first. Ask again from the page's
+   * `through` until it is its `head`. A row that moved more than once
+   * since may come in more than one page; the last says where it is.
+   */
+  placements(source: string, options: { after?: Seq; limit?: number } = {}): Promise<RowPlacementPage> {
+    return this.json("GET", `/v1/sources/${encodeURIComponent(source)}/placements`, { query: { ...options } });
   }
 
   /**

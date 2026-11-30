@@ -217,6 +217,30 @@ curl -s 'http://127.0.0.1:7765/v1/changesets?after=3'
 {"changesets":[{"seq":4,"changeset":{"id":"01a1f437-c734-77ca-a29e-e4012c727bd6","base":3,"actor":"user:01a1f437-c50c-7051-bfaa-eb8eba05a063","reason":"HR has not confirmed it yet","run":null,"ops":[{"op":"reinstate","identity":"01a1f437-c603-7636-a083-2b91da6dfea2"},{"op":"assign","record":"92c93fc1-6768-1aa9-b5ba-d9ca1049e8cb","from":"01a1f437-c573-70fd-9e85-c2fc585b7909","to":"01a1f437-c603-7636-a083-2b91da6dfea2"}]},"content_hash":"53526fb943ce448956e9e4834c3d12fdc05cf078112d997e68e1c87dd061a18d","started_by":null}],"head":4}
 ```
 
+## Follow your own rows
+
+A system that sent its rows to Spool usually wants to know only where those rows are, not every operation. `GET /v1/sources/{source}/placements?after=<seq>` gives each of the source's rows whose place changed after a log position, by its key, with where it is now:
+
+```sh
+curl -s 'http://127.0.0.1:7765/v1/sources/hr/placements?after=0'
+```
+
+Each entry has this shape, and the page says how far it reaches:
+
+```json
+{
+  "placements": [
+    { "key": "E-101", "record": "<record ID>", "entity_type": "person", "identity": "<identity ID>", "state": "placed", "changed": 1 }
+  ],
+  "through": 4,
+  "head": 4
+}
+```
+
+Each row is `placed` in an identity, `in_review` while a review item asks where it goes, `unplaced` when that review was dismissed, or `retracted`. A merge, a split, a move, an undo and a settled review all reach the rows they moved, so a copy kept this way never needs to read an operation. A row that goes to review isn't moved by a changeset, so a new one appears once it's placed; [`POST /v1/records`](/docs/api#add-one-record) says when a row it stores goes to review.
+
+The loop: remember a position, request `after=<position>`, write each row's `identity`, remember `through`, and repeat while it's below `head`. A page ends between changesets, so one changeset that moved more rows than `limit` comes whole. A row that moved again after `through` comes again in a later page, and the last one says where it is. A source the project doesn't declare is refused.
+
 ## What changes an ID, and what doesn't
 
 | Event | What happens to IDs |
@@ -233,4 +257,4 @@ IDs reflect arrival order and the rules at the time, so two stores loaded in dif
 
 ## Building a copy
 
-A consumer polls `GET /v1/changesets`. To build a full copy, list records and then follow the log. `POST /v1/records/identities` takes record IDs, and `spool schema` prints the JSON Schema of every response.
+A consumer polls `GET /v1/changesets`, or `GET /v1/sources/{source}/placements` for its own rows only. To build a full copy, list records and then follow the log. `POST /v1/records/identities` takes record IDs, and `spool schema` prints the JSON Schema of every response.

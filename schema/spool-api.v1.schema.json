@@ -5004,6 +5004,98 @@
       ],
       "type": "string"
     },
+    "RowPlacement": {
+      "description": "A row of a source and where it is now.",
+      "properties": {
+        "changed": {
+          "$ref": "#/$defs/Seq",
+          "description": "The first changeset after the position asked from that changed\nwhere the row is."
+        },
+        "entity_type": {
+          "$ref": "#/$defs/EntityType"
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IdentityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The identity the row is in, when it is in one."
+        },
+        "key": {
+          "description": "The row's key in its source.",
+          "type": "string"
+        },
+        "record": {
+          "$ref": "#/$defs/RecordId",
+          "description": "The row's latest version."
+        },
+        "state": {
+          "$ref": "#/$defs/RowState"
+        }
+      },
+      "required": [
+        "key",
+        "record",
+        "entity_type",
+        "state",
+        "changed"
+      ],
+      "type": "object"
+    },
+    "RowPlacementPage": {
+      "description": "The rows of a source whose place changed after a position, each once.",
+      "properties": {
+        "head": {
+          "$ref": "#/$defs/Seq",
+          "description": "The position of the last committed changeset. The source has seen\nevery change once `through` is `head`."
+        },
+        "placements": {
+          "items": {
+            "$ref": "#/$defs/RowPlacement"
+          },
+          "type": "array"
+        },
+        "through": {
+          "$ref": "#/$defs/Seq",
+          "description": "Every change through this position is in this page or an earlier\none: the position to ask from next. A page ends between changesets,\nnever within one, so one changeset that moved more rows than were\nasked for comes whole."
+        }
+      },
+      "required": [
+        "placements",
+        "through",
+        "head"
+      ],
+      "type": "object"
+    },
+    "RowState": {
+      "description": "Whether a row is in an identity, and if not, why not.",
+      "oneOf": [
+        {
+          "const": "placed",
+          "description": "In an identity.",
+          "type": "string"
+        },
+        {
+          "const": "in_review",
+          "description": "In none, while a review item asks where it goes.",
+          "type": "string"
+        },
+        {
+          "const": "unplaced",
+          "description": "In none, and nothing asks: a review of it was dismissed.",
+          "type": "string"
+        },
+        {
+          "const": "retracted",
+          "description": "Taken back by its source.",
+          "type": "string"
+        }
+      ]
+    },
     "RuleHold": {
       "description": "What one rule holds of an identity together.",
       "properties": {

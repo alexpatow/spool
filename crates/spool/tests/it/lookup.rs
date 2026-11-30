@@ -9,6 +9,7 @@ use spool::{
 use spool_testing::*;
 
 mod json_rows;
+mod placements;
 
 /// The tests' things, and two sources more whose rows hold numbers.
 fn engine() -> Engine {

@@ -12,7 +12,7 @@ use crate::error::{Error, Result};
 use crate::explain::{self, Explanation, IdentityExplanation};
 use crate::lookup::{
     self, ChangesetSummary, HistoryEntry, IdentityFilter, IdentitySnapshot, IdentitySummary,
-    IdentityView, LogSort, LoggedChangeset, RecordEntry, RecordFilter, StoreInfo,
+    IdentityView, LogSort, LoggedChangeset, RecordEntry, RecordFilter, RowPlacementPage, StoreInfo,
 };
 use crate::metrics::{self, Churn, IdStability, Metrics};
 use crate::order::Sort;
@@ -190,6 +190,20 @@ impl Engine {
                 .map_err(|error| Error::Query(error.to_string()))?;
             Ok(statement.query_arrow([])?.collect())
         })
+    }
+
+    /// The rows of `source` whose place changed after the log position
+    /// `after`, each with where it is now, oldest change first: at most
+    /// `limit`, unless one changeset alone moved more. A source that keeps
+    /// its own copy of where its rows are follows this from the `through`
+    /// of the page before. A source the project does not declare is
+    /// refused, rather than followed as one that never changes.
+    pub fn placements(&self, source: &str, after: Seq, limit: u64) -> Result<RowPlacementPage> {
+        let manifest = self.manifest().ok_or(Error::NoManifest)?;
+        if manifest.source(source).is_none() {
+            return Err(Error::UndeclaredSource(source.to_owned()));
+        }
+        self.read(|conn| lookup::placements(conn, source, after, limit))
     }
 
     /// The position of the last committed changeset.
