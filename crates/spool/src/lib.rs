@@ -82,7 +82,8 @@ pub use load::LoadReport;
 pub use lookup::{
     ChangesetSummary, DeclaredSource, FoundBy, HistoryEntry, IdentityFilter, IdentityMatch,
     IdentitySnapshot, IdentitySort, IdentitySummary, IdentityView, LogSort, LoggedChangeset,
-    Member, RecordEntry, RecordFilter, RecordSort, SourceCount, SourceInfo, StoreInfo, TypeInfo,
+    Member, RecordEntry, RecordFilter, RecordSort, RowPlacement, RowPlacementPage, RowState,
+    SourceCount, SourceInfo, StoreInfo, TypeInfo,
 };
 pub use metrics::{BCubed, Churn, IdStability, Metrics, PairMetrics};
 pub use order::{ActorNames, Direction, Sort};

@@ -96,6 +96,7 @@ impl From<spool::Error> for ApiError {
             | Error::InvalidEntityType(_)
             | Error::FutureIdentitySnapshot { .. }
             | Error::UndeclaredType(_)
+            | Error::UndeclaredSource(_)
             | Error::SameRecord(_)
             | Error::Recompute(_)
             | Error::UnknownStrategy { .. } => Self::invalid(message),

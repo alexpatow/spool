@@ -15,8 +15,8 @@ use spool::{
     AddDocumentReport, AddRecordReport, AttributeGroup, Authored, DocumentEntry, DraftEntry,
     DraftSummary, Explanation, HistoryEntry, IdentityExplanation, IdentitySnapshot,
     IdentitySummary, IdentityView, LoggedChangeset, MintedIds, NewDocument, RecomputeApplied,
-    RecomputeReport, RecordEntry, ReviewCase, ReviewEntry, RunEntry, SplitReport, StoreInfo,
-    StrategyRef, TypeResolution,
+    RecomputeReport, RecordEntry, ReviewCase, ReviewEntry, RowPlacementPage, RunEntry, SplitReport,
+    StoreInfo, StrategyRef, TypeResolution,
 };
 
 mod auth;
@@ -584,6 +584,7 @@ struct Wire {
     review_entry: ReviewEntry,
     review_case: ReviewCase,
     changeset_list: ChangesetList,
+    row_placement_page: RowPlacementPage,
     mint_request: MintRequest,
     minted_ids: MintedIds,
     identity_list: IdentityList,

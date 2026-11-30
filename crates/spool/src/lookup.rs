@@ -11,6 +11,7 @@ use crate::error::Result;
 mod identities;
 mod info;
 mod log;
+mod placements;
 mod records;
 
 pub use identities::{
@@ -22,6 +23,8 @@ pub(crate) use info::info;
 pub use info::{DeclaredSource, SourceInfo, StoreInfo, TypeInfo};
 pub use log::{ChangesetSummary, HistoryEntry, LogSort, LoggedChangeset};
 pub(crate) use log::{changeset_summaries, changesets, history, logged_changesets};
+pub(crate) use placements::placements;
+pub use placements::{RowPlacement, RowPlacementPage, RowState};
 pub(crate) use records::{DOCUMENT_STANDS, members, record, records, records_by_id};
 pub use records::{FoundBy, RecordEntry, RecordFilter, RecordSort};
 

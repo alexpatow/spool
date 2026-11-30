@@ -50,6 +50,7 @@ The CLI, the studio and the MCP endpoint are all clients of this API. Every path
 | `POST /v1/records` | [Stores one row and returns its identity](#add-one-record) |
 | `GET /v1/records/{record}` | One record |
 | `POST /v1/records/identities` | The identity of each of many records |
+| `GET /v1/sources/{source}/placements?after=<seq>` | [Where a source's rows are now](/docs/using-the-ids#follow-your-own-rows), for each whose place changed after a log position |
 | `GET /v1/attributes` | A profile per entity type and source: current records, and per attribute the fill count, distinct values, top three values and derived features. Filter by `entity_type` or `source` |
 | `GET /v1/identities` | Filter by `entity_type`, `q` (search) or `ids`. Each entry has `members`, `names`, `linked_pairs` (member pairs matched directly) and `unlinked_pairs` (member pairs joined only through a chain). See [`spool show identities`](/docs/cli#spool-show). `sort=names` orders by name count |
 | `GET /v1/identities/{identity}` | One identity and its records. A merged-away ID returns the identity that absorbed it |

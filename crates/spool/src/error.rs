@@ -45,6 +45,9 @@ pub enum Error {
     #[error("entity type `{0}` is not declared; apply a manifest that declares it first")]
     UndeclaredType(String),
 
+    #[error("source `{0}` is not declared: the project has no sources/{0}.yaml")]
+    UndeclaredSource(String),
+
     #[error("no manifest has been applied to this engine")]
     NoManifest,
 

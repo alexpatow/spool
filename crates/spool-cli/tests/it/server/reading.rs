@@ -626,3 +626,62 @@ fn explain_by_source_and_key(server: &Server, explanation: &Value, first: &str, 
     ];
     assert!(keys.contains(&&json!("a:b")), "{colon}");
 }
+
+#[test]
+fn a_source_follows_where_its_rows_are_page_by_page() {
+    let library = library(5);
+    let dir = tempfile::tempdir().unwrap();
+    let server = company_server(dir.path(), 5);
+    run_companies(&server, Encoding::Arrow);
+
+    let whole = server.read("/v1/sources/crm/placements");
+    assert_eq!(whole["through"], whole["head"]);
+    assert_eq!(
+        whole,
+        serde_json::to_value(
+            library
+                .placements("crm", spool::core::Seq::ZERO, 100)
+                .unwrap()
+        )
+        .unwrap()
+    );
+    let first = &whole["placements"][0];
+    assert_eq!(first["state"], "placed");
+    let record = server.read(&format!(
+        "/v1/records/{}",
+        first["record"].as_str().unwrap()
+    ));
+    assert_eq!(record["key"], first["key"]);
+    assert_eq!(record["identity"], first["identity"]);
+
+    // Followed a page at a time from each page's `through`, a row that
+    // moved twice is heard of twice, and the last word on each row is where
+    // it is now.
+    let mut last = std::collections::BTreeMap::new();
+    let mut after = 0;
+    loop {
+        let page = server.read(&format!("/v1/sources/crm/placements?after={after}&limit=2"));
+        for placed in page["placements"].as_array().unwrap() {
+            last.insert(placed["key"].to_string(), placed["identity"].clone());
+        }
+        after = page["through"].as_u64().unwrap();
+        if page["through"] == page["head"] {
+            break;
+        }
+    }
+    let now: std::collections::BTreeMap<_, _> = whole["placements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|placed| (placed["key"].to_string(), placed["identity"].clone()))
+        .collect();
+    assert_eq!(last, now);
+
+    let refused = server
+        .get("/v1/sources/crms/placements")
+        .error(400, "invalid");
+    assert!(
+        refused.contains("source `crms` is not declared"),
+        "{refused}"
+    );
+}

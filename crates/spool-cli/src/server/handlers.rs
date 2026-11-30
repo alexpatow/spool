@@ -15,6 +15,7 @@ pub(super) mod explain;
 pub(super) mod identities;
 pub(super) mod info;
 pub(super) mod load;
+pub(super) mod placements;
 pub(super) mod recompute;
 pub(super) mod records;
 pub(super) mod review;

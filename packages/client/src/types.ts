@@ -2436,6 +2436,55 @@ export interface ReviewList {
 export type ReviewStatus = "open" | "resolved" | "superseded" | "dismissed";
 
 /**
+ * A row of a source and where it is now.
+ */
+export interface RowPlacement {
+  /**
+   * The first changeset after the position asked from that changed
+   * where the row is.
+   */
+  changed: Seq;
+  entity_type: EntityType;
+  /**
+   * The identity the row is in, when it is in one.
+   */
+  identity?: IdentityId | null;
+  /**
+   * The row's key in its source.
+   */
+  key: string;
+  /**
+   * The row's latest version.
+   */
+  record: RecordId;
+  state: RowState;
+}
+
+/**
+ * The rows of a source whose place changed after a position, each once.
+ */
+export interface RowPlacementPage {
+  /**
+   * The position of the last committed changeset. The source has seen
+   * every change once `through` is `head`.
+   */
+  head: Seq;
+  placements: RowPlacement[];
+  /**
+   * Every change through this position is in this page or an earlier
+   * one: the position to ask from next. A page ends between changesets,
+   * never within one, so one changeset that moved more rows than were
+   * asked for comes whole.
+   */
+  through: Seq;
+}
+
+/**
+ * Whether a row is in an identity, and if not, why not.
+ */
+export type RowState = "placed" | "in_review" | "unplaced" | "retracted";
+
+/**
  * What one rule holds of an identity together.
  */
 export interface RuleHold {
